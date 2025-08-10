@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Complete Your Profile - SolveSL{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .user-type-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge-public { background-color: #e3f2fd; color: #1976d2; }
+    .badge-researcher { background-color: #e8f5e8; color: #388e3c; }
+    .badge-institution { background-color: #e1f5fe; color: #0277bd; }
+    .badge-solution-provider { background-color: #fff3e0; color: #f57c00; }
+    
+    .progress-bar {
+        height: 8px;
+        border-radius: 4px;
+        background-color: #e9ecef;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        transition: width 0.3s ease;
+    }
+    
+    .form-section {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .section-header {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .required-field {
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Section -->
+            <div class="text-center mb-4">
+                <h2 class="mb-3">
+                    <i class="fas fa-user-edit me-2"></i>
+                    Complete Your Profile
+                </h2>
+                <p class="text-muted">Let's get to know you better to personalize your experience</p>
+                
+                <!-- User Type Badge -->
+                <div class="mt-3">
+                    <span class="user-type-badge badge-{{ user.user_type }}">
+                        <i class="fas fa-user-tag me-2"></i>
+                        {{ user.get_user_type_display_name }}
+                    </span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Profile Completion</span>
+                        <span class="text-muted" id="completion-percentage">25%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 25%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="post" id="profile-form">
+                {% csrf_token %}
+                
+                <!-- Basic Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user me-2 text-primary"></i>
+                            Basic Information
+                        </h4>
+                        <p class="text-muted mb-0 mt-2">Tell us about yourself</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ profile_form.phone_number|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ profile_form.years_experience|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            {{ profile_form.expertise_areas|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Institution Information (if applicable) -->
+                {% if user.user_type == 'institution' and institution_form %}
+                <div class="form-section">
+                    <div class="section-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-university me-2 text-info"></i>
+                            Institution Details
+                        </h4>
+                        <p class="text-muted mb-0 mt-2">Information about your organization</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ institution_form.institution_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ institution_form.institution_type|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            {{ institution_form.institution_website|as_crispy_field }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Privacy & Preferences Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-shield-alt me-2 text-warning"></i>
+                            Privacy & Preferences
+                        </h4>
+                        <p class="text-muted mb-0 mt-2">Control how others see your profile</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="public_profile" name="public_profile_visible" checked>
+                                <label class="form-check-label" for="public_profile">
+                                    Make my profile visible to others
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="email_notifications" name="email_notifications_enabled" checked>
+                                <label class="form-check-label" for="email_notifications">
+                                    Receive email notifications
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="anonymous_submissions" name="is_anonymous_submissions_allowed" checked>
+                                <label class="form-check-label" for="anonymous_submissions">
+                                    Allow anonymous submissions
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-save me-2"></i>
+                        Complete Profile
+                    </button>
+                    
+                    <div class="mt-3">
+                        <a href="{% url 'accounts:phone_verification' user.id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-right me-2"></i>
+                            Skip for now
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Calculate and update progress bar
+    function updateProgress() {
+        const form = document.getElementById('profile-form');
+        const fields = form.querySelectorAll('input, textarea, select');
+        const requiredFields = form.querySelectorAll('input[required], textarea[required], select[required]');
+        
+        let filledFields = 0;
+        let totalFields = fields.length;
+        
+        fields.forEach(field => {
+            if (field.type === 'checkbox' || field.type === 'radio') {
+                if (field.checked) filledFields++;
+            } else if (field.value.trim() !== '') {
+                filledFields++;
+            }
+        });
+        
+        const percentage = Math.round((filledFields / totalFields) * 100);
+        document.getElementById('completion-percentage').textContent = percentage + '%';
+        document.getElementById('progress-fill').style.width = percentage + '%';
+    }
+    
+    // Update progress on form changes
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('profile-form');
+        const inputs = form.querySelectorAll('input, textarea, select');
+        
+        inputs.forEach(input => {
+            input.addEventListener('input', updateProgress);
+            input.addEventListener('change', updateProgress);
+        });
+        
+        // Initial progress calculation
+        updateProgress();
+    });
+    
+    // Form validation
+    document.getElementById('profile-form').addEventListener('submit', function(e) {
+        const phoneNumber = document.querySelector('input[name="phone_number"]').value;
+        const expertiseAreas = document.querySelector('textarea[name="expertise_areas"]').value;
+        
+        if (phoneNumber && !phoneNumber.match(/^\+?1?\d{9,15}$/)) {
+            e.preventDefault();
+            alert('Please enter a valid phone number');
+            return false;
+        }
+        
+        if (expertiseAreas && expertiseAreas.split(',').length < 1) {
+            e.preventDefault();
+            alert('Please enter at least one area of expertise');
+            return false;
+        }
+    });
+</script>
+{% endblock %}

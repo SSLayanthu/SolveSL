@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - {{ user.get_full_name|default:user.email }} - SolveSL{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Profile Header -->
+        <div class="col-12 mb-4">
+            <div class="card shadow">
+                <div class="card-body text-center py-5">
+                    <div class="avatar-section mb-4">
+                        <div class="avatar-placeholder mx-auto mb-3">
+                            <i class="fas fa-user-circle fa-5x text-muted"></i>
+                        </div>
+                        <h2 class="mb-2">{{ user.get_full_name|default:user.email }}</h2>
+                        <span class="user-type-badge user-type-{{ user.user_type|lower|slugify }} fs-6">
+                            {{ user.get_user_type_display }}
+                        </span>
+                        {% if user.is_verified %}
+                            <span class="badge bg-success ms-2">
+                                <i class="fas fa-check-circle me-1"></i>Verified
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <a href="{% url 'profile_edit' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-edit me-1"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'user_dashboard' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="col-lg-8">
+            <!-- Basic Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Basic Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">First Name</label>
+                            <p class="mb-0 fw-bold">{{ user.first_name|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Last Name</label>
+                            <p class="mb-0 fw-bold">{{ user.last_name|default:"Not provided" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Email</label>
+                            <p class="mb-0 fw-bold">
+                                {{ user.email }}
+                                {% if user.userverification.email_verified %}
+                                    <span class="badge bg-success ms-2">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning ms-2">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Phone Number</label>
+                            <p class="mb-0 fw-bold">
+                                {{ user.phone_number|default:"Not provided" }}
+                                {% if user.userverification.phone_verified %}
+                                    <span class="badge bg-success ms-2">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                {% elif user.phone_number %}
+                                    <span class="badge bg-warning ms-2">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Member Since</label>
+                            <p class="mb-0 fw-bold">{{ user.date_joined|date:"F j, Y" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Last Login</label>
+                            <p class="mb-0 fw-bold">{{ user.last_login|date:"F j, Y g:i A"|default:"Never" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Institution Information (for Institution users) -->
+            {% if user.user_type == 'institution' %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building me-2"></i>Institution Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Institution Name</label>
+                            <p class="mb-0 fw-bold">{{ user.institution_name|default:"Not provided" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Institution Type</label>
+                            <p class="mb-0 fw-bold">{{ user.get_institution_type_display|default:"Not specified" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Website</label>
+                            <p class="mb-0 fw-bold">
+                                {% if user.institution_website %}
+                                    <a href="{{ user.institution_website }}" target="_blank" class="text-decoration-none">
+                                        {{ user.institution_website }}
+                                        <i class="fas fa-external-link-alt ms-1"></i>
+                                    </a>
+                                {% else %}
+                                    Not provided
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Location</label>
+                            <p class="mb-0 fw-bold">{{ user.location|default:"Not specified" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Professional Information (for Researchers and Solution Providers) -->
+            {% if user.user_type == 'researcher' or user.user_type == 'solution_provider' %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-briefcase me-2"></i>Professional Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Years of Experience</label>
+                            <p class="mb-0 fw-bold">{{ user.years_experience|default:"Not specified" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Certifications</label>
+                            <p class="mb-0 fw-bold">{{ user.certifications|default:"None" }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label text-muted small">Areas of Expertise</label>
+                            <p class="mb-0 fw-bold">
+                                {% if user.expertise_areas %}
+                                    {% for area in user.expertise_areas.all %}
+                                        <span class="badge bg-light text-dark me-1">{{ area }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Privacy Settings -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Privacy Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Profile Visibility</label>
+                            <p class="mb-0 fw-bold">
+                                <span class="badge bg-{% if user.profile_visibility == 'public' %}success{% elif user.profile_visibility == 'private' %}danger{% else %}warning{% endif %}">
+                                    {{ user.get_profile_visibility_display }}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Contact Visibility</label>
+                            <p class="mb-0 fw-bold">
+                                <span class="badge bg-{% if user.contact_visibility == 'public' %}success{% elif user.contact_visibility == 'private' %}danger{% else %}warning{% endif %}">
+                                    {{ user.get_contact_visibility_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">Email Notifications</label>
+                            <p class="mb-0 fw-bold">
+                                <span class="badge bg-{% if user.email_notifications %}success{% else %}danger{% endif %}">
+                                    {% if user.email_notifications %}Enabled{% else %}Disabled{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small">SMS Notifications</label>
+                            <p class="mb-0 fw-bold">
+                                <span class="badge bg-{% if user.sms_notifications %}success{% else %}danger{% endif %}">
+                                    {% if user.sms_notifications %}Enabled{% else %}Disabled{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Verification Status -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-shield-check me-2"></i>Verification Status
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="verification-item d-flex justify-content-between align-items-center mb-3">
+                        <span>Email Verification</span>
+                        {% if user.userverification.email_verified %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Verified
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Pending
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="verification-item d-flex justify-content-between align-items-center mb-3">
+                        <span>Phone Verification</span>
+                        {% if user.userverification.phone_verified %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Verified
+                            </span>
+                        {% elif user.phone_number %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Pending
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-minus-circle me-1"></i>Not Set
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="verification-item d-flex justify-content-between align-items-center">
+                        <span>Document Verification</span>
+                        {% if user.userverification.documents_verified %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Verified
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-minus-circle me-1"></i>Not Required
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Features -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lock me-2"></i>Security Features
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="security-item d-flex justify-content-between align-items-center mb-3">
+                        <span>Two-Factor Auth</span>
+                        {% if user.two_factor_enabled %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Enabled
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>Disabled
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="security-item d-flex justify-content-between align-items-center">
+                        <span>Last Password Change</span>
+                        <small class="text-muted">{{ user.last_password_change|date:"M j, Y"|default:"Unknown" }}</small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'two_factor_setup' %}" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="fas fa-cog me-1"></i>Security Settings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-edit me-1"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'password_change' %}" class="btn btn-outline-warning btn-sm">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </a>
+                        <a href="{% url 'user_dashboard' %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-tachometer-alt me-1"></i>Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.verification-item, .security-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.verification-item:last-child, .security-item:last-child {
+    border-bottom: none;
+}
+
+.avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-actions {
+    margin-top: 1rem;
+}
+
+.card-header h5, .card-header h6 {
+    margin-bottom: 0;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style>
+{% endblock %}

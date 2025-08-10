@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Home • SolveSL{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+  <div class="container-fluid py-5">
+    <h1 class="display-5 fw-bold">Welcome to SolveSL</h1>
+    <p class="col-md-8 fs-4">A national platform to crowdsource challenges and solutions.</p>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary btn-lg" href="{% url 'challenge_list' %}">Browse Challenges</a>
+      <a class="btn btn-outline-primary btn-lg" href="{% url 'solution_list' %}">Explore Solutions</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="text-muted small">Total Challenges</div>
+        <div class="display-6">{{ stats.total_challenges }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="text-muted small">Approved</div>
+        <div class="display-6">{{ stats.approved_challenges }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="text-muted small">Pending</div>
+        <div class="display-6">{{ stats.pending_challenges }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="text-muted small">Total Solutions</div>
+        <div class="display-6">{{ stats.total_solutions }}</div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Recent Challenges</div>
+      <ul class="list-group list-group-flush">
+        {% for c in recent_challenges %}
+          <li class="list-group-item d-flex justify-content-between align-items-start">
+            <div>
+              <a href="{% url 'challenge_detail' c.pk %}"><strong>{{ c.title }}</strong></a>
+              <div class="small text-muted">{{ c.created_at|date:'Y-m-d' }}{% if c.category %} • {{ c.category }}{% endif %}</div>
+            </div>
+            <span class="badge text-bg-light">{{ c.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item">No challenges yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Top Solutions</div>
+      <ul class="list-group list-group-flush">
+        {% for s in top_solutions %}
+          <li class="list-group-item">
+            <div class="d-flex w-100 justify-content-between">
+              <div>
+                <strong>{{ s.challenge.title }}</strong>
+                <div class="small text-muted">By {{ s.author }} • Votes: {{ s.votes }}</div>
+              </div>
+              <a href="{% url 'solution_vote' s.id %}" class="btn btn-sm btn-outline-primary">Upvote</a>
+            </div>
+            <div class="small mt-2 text-muted">{{ s.body|truncatewords:20 }}</div>
+          </li>
+        {% empty %}
+          <li class="list-group-item">No solutions yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

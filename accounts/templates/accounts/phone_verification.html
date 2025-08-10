@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Phone Verification - SolveSL{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-mobile-alt me-2"></i>
+                        Phone Verification
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            We've sent a verification code to <strong>{{ user.phone_number }}</strong>
+                        </div>
+                    </div>
+
+                    <form method="post" id="phoneVerificationForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="verification_code" class="form-label">Verification Code</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-key"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control form-control-lg text-center" 
+                                       id="verification_code" 
+                                       name="verification_code" 
+                                       maxlength="6" 
+                                       placeholder="Enter 6-digit code"
+                                       required>
+                            </div>
+                            <div class="form-text">Enter the 6-digit code sent to your phone</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>
+                                Verify Phone Number
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="text-muted mb-2">Didn't receive the code?</p>
+                        <button type="button" class="btn btn-outline-secondary btn-sm me-2" id="resendCodeBtn">
+                            <i class="fas fa-redo me-1"></i>
+                            Resend Code
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="changePhoneBtn">
+                            <i class="fas fa-edit me-1"></i>
+                            Change Phone Number
+                        </button>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="alert alert-warning">
+                            <small>
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                <strong>Note:</strong> Phone verification is required to access certain features and ensure account security.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Phone Modal -->
+<div class="modal fade" id="changePhoneModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Phone Number</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePhoneForm">
+                    <div class="mb-3">
+                        <label for="new_phone" class="form-label">New Phone Number</label>
+                        <input type="tel" class="form-control" id="new_phone" name="new_phone" 
+                               placeholder="+1 (555) 123-4567" required>
+                        <div class="form-text">Enter your phone number with country code</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveNewPhoneBtn">Save & Send Code</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('phoneVerificationForm');
+    const verificationCodeInput = document.getElementById('verification_code');
+    const resendCodeBtn = document.getElementById('resendCodeBtn');
+    const changePhoneBtn = document.getElementById('changePhoneBtn');
+    const changePhoneModal = new bootstrap.Modal(document.getElementById('changePhoneModal'));
+    const saveNewPhoneBtn = document.getElementById('saveNewPhoneBtn');
+
+    // Auto-focus on verification code input
+    verificationCodeInput.focus();
+
+    // Format verification code input (6 digits only)
+    verificationCodeInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').substring(0, 6);
+    });
+
+    // Resend code functionality
+    resendCodeBtn.addEventListener('click', function() {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Sending...';
+        
+        // Simulate API call
+        setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-check me-1"></i>Code Sent!';
+            setTimeout(() => {
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-redo me-1"></i>Resend Code';
+            }, 2000);
+        }, 1000);
+    });
+
+    // Change phone number
+    changePhoneBtn.addEventListener('click', function() {
+        changePhoneModal.show();
+    });
+
+    // Save new phone number
+    saveNewPhoneBtn.addEventListener('click', function() {
+        const newPhone = document.getElementById('new_phone').value;
+        if (newPhone) {
+            // Here you would make an API call to update the phone number
+            changePhoneModal.hide();
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                Phone number updated successfully! A new verification code has been sent.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+            
+            // Update the displayed phone number
+            document.querySelector('.alert-info strong').textContent = newPhone;
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verifying...';
+        
+        // Simulate verification process
+        setTimeout(() => {
+            // Here you would make the actual verification API call
+            const code = verificationCodeInput.value;
+            
+            if (code.length === 6) {
+                // Success - redirect to dashboard or next step
+                window.location.href = '{% url "user_dashboard" %}';
+            } else {
+                // Show error
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger alert-dismissible fade show';
+                alert.innerHTML = `
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Invalid verification code. Please try again.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+            }
+        }, 1500);
+    });
+});
+</script>
+{% endblock %}

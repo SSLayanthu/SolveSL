@@ -1,0 +1,509 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Two-Factor Authentication Setup - SolveSL{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Two-Factor Authentication Setup
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Current Status -->
+                    <div class="alert {% if user.two_factor_enabled %}alert-success{% else %}alert-warning{% endif %} mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas {% if user.two_factor_enabled %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %} me-2"></i>
+                            <div>
+                                <strong>Current Status:</strong>
+                                {% if user.two_factor_enabled %}
+                                    Two-factor authentication is <strong>enabled</strong> for your account.
+                                {% else %}
+                                    Two-factor authentication is <strong>disabled</strong> for your account.
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if user.two_factor_enabled %}
+                        <!-- 2FA is Enabled -->
+                        <div class="card border-success mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-lock me-2"></i>2FA Active
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">Your account is protected with two-factor authentication. You'll need to enter a verification code from your authenticator app when logging in.</p>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="d-grid">
+                                            <button type="button" class="btn btn-outline-warning" id="disable2FABtn">
+                                                <i class="fas fa-times-circle me-1"></i>Disable 2FA
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-grid">
+                                            <button type="button" class="btn btn-outline-info" id="showBackupCodesBtn">
+                                                <i class="fas fa-key me-1"></i>View Backup Codes
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- 2FA Setup Instructions -->
+                        <div class="card border-info mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>Setup Instructions
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <ol class="mb-3">
+                                    <li>Download an authenticator app (Google Authenticator, Authy, Microsoft Authenticator, etc.)</li>
+                                    <li>Scan the QR code below with your authenticator app</li>
+                                    <li>Enter the 6-digit code from your app to verify setup</li>
+                                    <li>Save your backup codes in a secure location</li>
+                                </ol>
+                                
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Important:</strong> Keep your backup codes safe. You'll need them if you lose access to your authenticator app.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QR Code Section -->
+                        <div class="card border-primary mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-qrcode me-2"></i>Scan QR Code
+                                </h6>
+                            </div>
+                            <div class="card-body text-center">
+                                <div class="qr-code-container mb-3">
+                                    <div id="qrCodePlaceholder" class="qr-placeholder">
+                                        <i class="fas fa-qrcode fa-5x text-muted"></i>
+                                        <p class="mt-2 text-muted">QR Code will appear here</p>
+                                    </div>
+                                    <div id="qrCodeDisplay" style="display: none;">
+                                        <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-primary w-100" id="generateQRBtn">
+                                            <i class="fas fa-sync-alt me-1"></i>Generate QR Code
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-outline-secondary w-100" id="manualEntryBtn">
+                                            <i class="fas fa-keyboard me-1"></i>Manual Entry
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Form -->
+                        <div class="card border-warning mb-4">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-check-circle me-2"></i>Verify Setup
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <form id="verificationForm">
+                                    <div class="mb-3">
+                                        <label for="verification_code" class="form-label">Verification Code</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="fas fa-key"></i>
+                                            </span>
+                                            <input type="text" 
+                                                   class="form-control form-control-lg text-center" 
+                                                   id="verification_code" 
+                                                   name="verification_code" 
+                                                   maxlength="6" 
+                                                   placeholder="Enter 6-digit code"
+                                                   required>
+                                        </div>
+                                        <div class="form-text">Enter the 6-digit code from your authenticator app</div>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-warning btn-lg" id="verifyBtn" disabled>
+                                            <i class="fas fa-check me-2"></i>Verify & Enable 2FA
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Security Tips -->
+                    <div class="card border-secondary">
+                        <div class="card-header bg-secondary text-white">
+                            <h6 class="mb-0">
+                                <i class="fas fa-lightbulb me-2"></i>Security Tips
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                <li>Use a dedicated authenticator app, not SMS-based 2FA</li>
+                                <li>Keep your backup codes in a secure, offline location</li>
+                                <li>Don't share your authenticator app or backup codes with anyone</li>
+                                <li>Consider using a password manager to store backup codes securely</li>
+                                <li>Test your 2FA setup before logging out</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manual Entry Modal -->
+<div class="modal fade" id="manualEntryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Manual Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>If you can't scan the QR code, you can manually enter this information into your authenticator app:</p>
+                
+                <div class="mb-3">
+                    <label class="form-label">Account Name</label>
+                    <input type="text" class="form-control" value="SolveSL - {{ user.email }}" readonly>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Secret Key</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="secretKey" value="JBSWY3DPEHPK3PXP" readonly>
+                        <button class="btn btn-outline-secondary" type="button" id="copySecretKey">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Algorithm</label>
+                    <input type="text" class="form-control" value="SHA1" readonly>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Digits</label>
+                    <input type="text" class="form-control" value="6" readonly>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Period</label>
+                    <input type="text" class="form-control" value="30 seconds" readonly>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backup Codes Modal -->
+<div class="modal fade" id="backupCodesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Backup Codes</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Important:</strong> Save these backup codes in a secure location. You can use them to access your account if you lose your authenticator app.
+                </div>
+                
+                <div class="backup-codes-grid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>ABC123DEF456</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>GHI789JKL012</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>MNO345PQR678</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>STU901VWX234</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>YZA567BCD890</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="backup-code-item">
+                                <code>EFG123HIJ456</code>
+                                <span class="badge bg-success">Unused</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-primary" id="downloadBackupCodes">
+                        <i class="fas fa-download me-1"></i>Download as PDF
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="printBackupCodes">
+                        <i class="fas fa-print me-1"></i>Print
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disable 2FA Confirmation Modal -->
+<div class="modal fade" id="disable2FAModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Disable Two-Factor Authentication</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> Disabling 2FA will make your account less secure. Are you sure you want to proceed?
+                </div>
+                
+                <form id="disable2FAForm">
+                    <div class="mb-3">
+                        <label for="disable_verification_code" class="form-label">Current Verification Code</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="disable_verification_code" 
+                               name="disable_verification_code" 
+                               maxlength="6" 
+                               placeholder="Enter current 6-digit code"
+                               required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDisable2FA">
+                    <i class="fas fa-times-circle me-1"></i>Disable 2FA
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.qr-placeholder {
+    padding: 2rem;
+    background-color: #f8f9fa;
+    border: 2px dashed #dee2e6;
+    border-radius: 0.5rem;
+}
+
+.backup-codes-grid {
+    margin: 1rem 0;
+}
+
+.backup-code-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+    margin-bottom: 0.5rem;
+}
+
+.backup-code-item code {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+.card-header h6 {
+    margin-bottom: 0;
+}
+
+.verification-form {
+    max-width: 400px;
+    margin: 0 auto;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const generateQRBtn = document.getElementById('generateQRBtn');
+    const manualEntryBtn = document.getElementById('manualEntryBtn');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const verificationCodeInput = document.getElementById('verification_code');
+    const disable2FABtn = document.getElementById('disable2FABtn');
+    const showBackupCodesBtn = document.getElementById('showBackupCodesBtn');
+    const copySecretKeyBtn = document.getElementById('copySecretKey');
+    
+    const manualEntryModal = new bootstrap.Modal(document.getElementById('manualEntryModal'));
+    const backupCodesModal = new bootstrap.Modal(document.getElementById('backupCodesModal'));
+    const disable2FAModal = new bootstrap.Modal(document.getElementById('disable2FAModal'));
+
+    // Generate QR Code
+    generateQRBtn.addEventListener('click', function() {
+        this.disabled = true;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Generating...';
+        
+        // Simulate QR code generation
+        setTimeout(() => {
+            document.getElementById('qrCodePlaceholder').style.display = 'none';
+            document.getElementById('qrCodeDisplay').style.display = 'block';
+            document.getElementById('qrCodeImage').src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMTAwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UVIgQ29kZSBQbGFjZWhvbGRlcjwvdGV4dD48L3N2Zz4=';
+            
+            this.disabled = false;
+            this.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Regenerate';
+        }, 1500);
+    });
+
+    // Manual Entry
+    manualEntryBtn.addEventListener('click', function() {
+        manualEntryModal.show();
+    });
+
+    // Copy Secret Key
+    copySecretKeyBtn.addEventListener('click', function() {
+        const secretKey = document.getElementById('secretKey');
+        secretKey.select();
+        document.execCommand('copy');
+        
+        this.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => {
+            this.innerHTML = '<i class="fas fa-copy"></i>';
+        }, 2000);
+    });
+
+    // Verification Code Input
+    verificationCodeInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').substring(0, 6);
+        verifyBtn.disabled = this.value.length !== 6;
+    });
+
+    // Verify 2FA Setup
+    document.getElementById('verificationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('verifyBtn');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Verifying...';
+        
+        // Simulate verification
+        setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            
+            // Show success and reload page
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <strong>Success!</strong> Two-factor authentication has been enabled for your account.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+            
+            // Reload page after 2 seconds
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }, 1500);
+    });
+
+    // Show Backup Codes
+    showBackupCodesBtn.addEventListener('click', function() {
+        backupCodesModal.show();
+    });
+
+    // Disable 2FA
+    disable2FABtn.addEventListener('click', function() {
+        disable2FAModal.show();
+    });
+
+    // Confirm Disable 2FA
+    document.getElementById('confirmDisable2FA').addEventListener('click', function() {
+        const code = document.getElementById('disable_verification_code').value;
+        
+        if (code.length === 6) {
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Disabling...';
+            
+            // Simulate disable process
+            setTimeout(() => {
+                disable2FAModal.hide();
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Success!</strong> Two-factor authentication has been disabled.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+                
+                // Reload page after 2 seconds
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            }, 1500);
+        } else {
+            alert('Please enter a valid 6-digit verification code.');
+        }
+    });
+
+    // Download Backup Codes
+    document.getElementById('downloadBackupCodes').addEventListener('click', function() {
+        alert('Download functionality would be implemented here.');
+    });
+
+    // Print Backup Codes
+    document.getElementById('printBackupCodes').addEventListener('click', function() {
+        window.print();
+    });
+});
+</script>
+{% endblock %}

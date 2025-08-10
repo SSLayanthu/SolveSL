@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Solutions • SolveSL{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Solutions</h1>
+<div class="list-group">
+  {% for s in solutions %}
+  <div class="list-group-item">
+    <div class="d-flex w-100 justify-content-between">
+      <h5 class="mb-1">{{ s.challenge.title }}</h5>
+      <small class="text-muted">Votes: {{ s.votes }}</small>
+    </div>
+    <p class="mb-1">{{ s.body|truncatewords:30 }}</p>
+    <small class="text-muted">By {{ s.author }}</small>
+  </div>
+  {% empty %}
+  <p>No solutions yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+

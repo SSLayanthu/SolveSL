@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Profile - SolveSL{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Profile
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-placeholder me-3">
+                                    <i class="fas fa-user-circle fa-3x text-muted"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ user.get_full_name|default:user.email }}</h6>
+                                    <span class="user-type-badge user-type-{{ user.user_type|lower|slugify }}">
+                                        {{ user.get_user_type_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="changeAvatarBtn">
+                                <i class="fas fa-camera me-1"></i>Change Avatar
+                            </button>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" id="profileEditForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-user me-2"></i>Basic Information
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.first_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.last_name|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.email|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.phone_number|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Institution Information (for Institution users) -->
+                        {% if user.user_type == 'institution' %}
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-building me-2"></i>Institution Details
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.institution_name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.institution_type|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.institution_website|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.location|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Professional Information (for Researchers and Solution Providers) -->
+                        {% if user.user_type == 'researcher' or user.user_type == 'solution_provider' %}
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-briefcase me-2"></i>Professional Information
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.years_experience|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.certifications|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        {{ form.expertise_areas|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Privacy Settings -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-shield-alt me-2"></i>Privacy Settings
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.profile_visibility|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.contact_visibility|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.email_notifications|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.sms_notifications|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'profile_view' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Cancel
+                            </a>
+                            <div>
+                                <button type="button" class="btn btn-outline-warning me-2" id="resetFormBtn">
+                                    <i class="fas fa-undo me-1"></i>Reset
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Avatar Modal -->
+<div class="modal fade" id="changeAvatarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Profile Picture</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="avatarForm">
+                    <div class="mb-3">
+                        <label for="avatar" class="form-label">Select Image</label>
+                        <input type="file" class="form-control" id="avatar" name="avatar" 
+                               accept="image/*" required>
+                        <div class="form-text">Supported formats: JPG, PNG, GIF (Max: 5MB)</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="avatar-preview text-center">
+                            <img id="avatarPreview" src="#" alt="Preview" 
+                                 style="max-width: 150px; max-height: 150px; display: none;">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="uploadAvatarBtn">
+                    <i class="fas fa-upload me-1"></i>Upload
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('profileEditForm');
+    const resetBtn = document.getElementById('resetFormBtn');
+    const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+    const avatarModal = new bootstrap.Modal(document.getElementById('changeAvatarModal'));
+    const avatarInput = document.getElementById('avatar');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const uploadAvatarBtn = document.getElementById('uploadAvatarBtn');
+
+    // Reset form
+    resetBtn.addEventListener('click', function() {
+        if (confirm('Are you sure you want to reset all changes?')) {
+            form.reset();
+            // Reset any custom styling or validation states
+            form.querySelectorAll('.is-invalid').forEach(field => {
+                field.classList.remove('is-invalid');
+            });
+        }
+    });
+
+    // Change avatar
+    changeAvatarBtn.addEventListener('click', function() {
+        avatarModal.show();
+    });
+
+    // Avatar preview
+    avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                avatarPreview.src = e.target.result;
+                avatarPreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Upload avatar
+    uploadAvatarBtn.addEventListener('click', function() {
+        const file = avatarInput.files[0];
+        if (file) {
+            // Here you would make an API call to upload the avatar
+            // For now, we'll simulate the upload
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Uploading...';
+            
+            setTimeout(() => {
+                // Simulate successful upload
+                avatarModal.hide();
+                
+                // Show success message
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success alert-dismissible fade show';
+                alert.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    Profile picture updated successfully!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+                
+                // Reset form
+                avatarInput.value = '';
+                avatarPreview.style.display = 'none';
+                
+                // Reset button
+                uploadAvatarBtn.disabled = false;
+                uploadAvatarBtn.innerHTML = '<i class="fas fa-upload me-1"></i>Upload';
+            }, 2000);
+        }
+    });
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+        
+        // Simulate form submission
+        setTimeout(() => {
+            // Here you would make the actual API call
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                Profile updated successfully!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.querySelector('.card-body').insertBefore(alert, document.querySelector('.card-body').firstChild);
+            
+            // Redirect to profile view after 2 seconds
+            setTimeout(() => {
+                window.location.href = '{% url "profile_view" %}';
+            }, 2000);
+        }, 1500);
+    });
+
+    // Auto-save draft (optional feature)
+    let autoSaveTimer;
+    form.addEventListener('input', function() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+            // Here you could implement auto-save functionality
+            console.log('Auto-saving draft...');
+        }, 3000);
+    });
+});
+</script>
+{% endblock %}

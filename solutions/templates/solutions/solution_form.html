@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans 'Submit Solution' %} • SolveSL{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">{% trans 'Submit a Solution' %}: {{ challenge.title }}</h1>
+<form method="post" class="card card-body">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div>
+    <button type="submit" class="btn btn-primary">{% trans 'Submit' %}</button>
+  </div>
+</form>
+{% endblock %}
+
+

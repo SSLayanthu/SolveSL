@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Challenges • SolveSL{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Challenges</h1>
+<div class="list-group">
+  {% for c in challenges %}
+  <a class="list-group-item list-group-item-action" href="{% url 'challenge_detail' c.pk %}">
+    <div class="d-flex w-100 justify-content-between">
+      <h5 class="mb-1">{{ c.title }}</h5>
+      <small class="text-muted">{{ c.created_at|date:'Y-m-d' }}</small>
+    </div>
+    <p class="mb-1">{{ c.description|truncatewords:30 }}</p>
+    <small class="text-muted">{{ c.category }}{% if c.tags %} • {{ c.tags }}{% endif %}</small>
+  </a>
+  {% empty %}
+  <p>No challenges yet.</p>
+  {% endfor %}
+  </div>
+{% endblock %}
+
+

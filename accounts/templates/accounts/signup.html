@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Sign Up - SolveSL{% endblock %}
+
+{% block extra_css %}
+<style>
+    .user-type-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 2px solid #e9ecef;
+    }
+    
+    .user-type-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: #007bff;
+    }
+    
+    .user-type-card.selected {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+    
+    .social-login-btn {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .google-btn {
+        background-color: #db4437;
+        color: white;
+        border: none;
+    }
+    
+    .facebook-btn {
+        background-color: #4267B2;
+        color: white;
+        border: none;
+    }
+    
+    .linkedin-btn {
+        background-color: #0077b5;
+        color: white;
+        border: none;
+    }
+    
+    .divider {
+        text-align: center;
+        margin: 20px 0;
+        position: relative;
+    }
+    
+    .divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e9ecef;
+    }
+    
+    .divider span {
+        background: white;
+        padding: 0 15px;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Create Your Account
+                    </h3>
+                    <p class="mb-0">Join SolveSL to contribute to Sri Lanka's innovation ecosystem</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <!-- Social Login Section -->
+                    <div class="mb-4">
+                        <h6 class="text-center mb-3">Quick Sign Up with</h6>
+                        <div class="row">
+                            <div class="col-4">
+                                <button class="btn social-login-btn google-btn" onclick="socialLogin('google')">
+                                    <i class="fab fa-google"></i>
+                                    Google
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn social-login-btn facebook-btn" onclick="socialLogin('facebook')">
+                                    <i class="fab fa-facebook-f"></i>
+                                    Facebook
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button class="btn social-login-btn linkedin-btn" onclick="socialLogin('linkedin')">
+                                    <i class="fab fa-linkedin-in"></i>
+                                    LinkedIn
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>or sign up with email</span>
+                    </div>
+                    
+                    <!-- User Type Selection -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">Select Account Type</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card user-type-card" data-type="public" onclick="selectUserType('public')">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-user fa-2x text-primary mb-2"></i>
+                                        <h6>Public User</h6>
+                                        <small class="text-muted">Submit challenges, vote, comment</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card user-type-card" data-type="researcher" onclick="selectUserType('researcher')">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-microscope fa-2x text-success mb-2"></i>
+                                        <h6>Researcher</h6>
+                                        <small class="text-muted">Submit solutions, collaborate</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card user-type-card" data-type="institution" onclick="selectUserType('institution')">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-university fa-2x text-info mb-2"></i>
+                                        <h6>Institution</h6>
+                                        <small class="text-muted">Manage projects, milestones</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card user-type-card" data-type="solution_provider" onclick="selectUserType('solution_provider')">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-tools fa-2x text-warning mb-2"></i>
+                                        <h6>Solution Provider</h6>
+                                        <small class="text-muted">Implement solutions, manage projects</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Registration Form -->
+                    <form method="post" id="signup-form">
+                        {% csrf_token %}
+                        
+                        <!-- Hidden user type field -->
+                        <input type="hidden" name="user_type" id="user_type_input" value="public">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.first_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.last_name|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {{ form.email|as_crispy_field }}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.password1|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.password2|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            {{ form.terms_accepted }}
+                            <label class="form-check-label" for="{{ form.terms_accepted.id_for_label }}">
+                                I accept the <a href="#" target="_blank">Terms and Conditions</a> and 
+                                <a href="#" target="_blank">Privacy Policy</a>
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <p class="mb-0">
+                            Already have an account? 
+                            <a href="{% url 'accounts:login' %}" class="text-decoration-none">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Type Info Modal -->
+<div class="modal fade" id="userTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Account Type Information</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="userTypeInfo"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedUserType = 'public';
+    
+    function selectUserType(type) {
+        // Remove previous selection
+        document.querySelectorAll('.user-type-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        // Add selection to clicked card
+        event.currentTarget.classList.add('selected');
+        
+        // Update hidden input
+        document.getElementById('user_type_input').value = type;
+        selectedUserType = type;
+        
+        // Show info modal
+        showUserTypeInfo(type);
+    }
+    
+    function showUserTypeInfo(type) {
+        const infoDiv = document.getElementById('userTypeInfo');
+        const modal = new bootstrap.Modal(document.getElementById('userTypeModal'));
+        
+        const typeInfo = {
+            'public': {
+                title: 'Public User',
+                description: 'Perfect for citizens who want to submit challenges and participate in the platform.',
+                features: [
+                    'Submit challenges and problems',
+                    'Vote on solutions',
+                    'Comment and provide feedback',
+                    'View all public content'
+                ]
+            },
+            'researcher': {
+                title: 'Researcher',
+                description: 'Ideal for academics, researchers, and experts who want to contribute solutions.',
+                features: [
+                    'Submit solutions to challenges',
+                    'Collaborate with other researchers',
+                    'Access to research materials',
+                    'Professional networking'
+                ]
+            },
+            'institution': {
+                title: 'Institution',
+                description: 'For universities, research institutes, and organizations managing projects.',
+                features: [
+                    'Manage assigned projects',
+                    'Track milestones and progress',
+                    'Coordinate with stakeholders',
+                    'Institutional profile and reputation'
+                ]
+            },
+            'solution_provider': {
+                title: 'Solution Provider',
+                description: 'For companies and individuals implementing solutions and managing projects.',
+                features: [
+                    'Implement and execute solutions',
+                    'Manage project timelines',
+                    'Collaborate with institutions',
+                    'Track project progress'
+                ]
+            }
+        };
+        
+        const info = typeInfo[type];
+        infoDiv.innerHTML = `
+            <h6>${info.title}</h6>
+            <p class="text-muted">${info.description}</p>
+            <h6>Key Features:</h6>
+            <ul>
+                ${info.features.map(feature => `<li>${feature}</li>`).join('')}
+            </ul>
+        `;
+        
+        modal.show();
+    }
+    
+    function socialLogin(provider) {
+        // Redirect to social login
+        window.location.href = `/accounts/${provider}/login/`;
+    }
+    
+    // Form validation
+    document.getElementById('signup-form').addEventListener('submit', function(e) {
+        if (selectedUserType === '') {
+            e.preventDefault();
+            alert('Please select an account type');
+            return false;
+        }
+    });
+    
+    // Initialize with public user type selected
+    document.addEventListener('DOMContentLoaded', function() {
+        selectUserType('public');
+    });
+</script>
+{% endblock %}
